@@ -1690,7 +1690,7 @@ footer strong {
     </button>
 
     <h2 class="page-heading">
-        📜 휘사모 회칙
+        📜 휘사모 휘칙
     </h2>
 
     <p class="page-subtitle">
@@ -1711,45 +1711,19 @@ footer strong {
 
         <div class="rule-item">
 
-            <strong>제2조. 회원 간의 존중</strong>
+            <strong>제2조. 회원 간의 인사</strong>
 
-            모든 회원은 서로를 존중하고 배려해야 한다.
-
-        </div>
-
-
-        <div class="rule-item">
-
-            <strong>제3조. 기부 참여</strong>
-
-            기부는 자유롭게 참여할 수 있다.
+            모든 회원간의 인사는 휘치로 통일한다
 
         </div>
 
 
         <div class="rule-item">
 
-            <strong>제4조. 기부 기록</strong>
+            <strong>제3조. 제한물품</strong>
 
-            허위 기부 기록을 만들지 않는다.
+            가위 또는 전독시(다른 소설책)책으로 다른사람을 때리거나 위협하는 행위는 금지된다
 
-        </div>
-
-
-        <div class="rule-item">
-
-            <strong>제5조. 운영진</strong>
-
-            운영진의 공지와 안내를 확인한다.
-
-        </div>
-
-
-        <div class="rule-item">
-
-            <strong>제6조. 사이트 이용</strong>
-
-            홈페이지를 올바른 목적으로 이용한다.
 
         </div>
 
@@ -2125,6 +2099,7 @@ async function fetchAllRows(tableName, columns) {
         const { data, error } = await supabaseClient
             .from(tableName)
             .select(columns)
+            .order("id", { ascending: true })
             .range(offset, offset + pageSize - 1);
         if (error) throw error;
 
