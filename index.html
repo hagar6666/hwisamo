@@ -1015,6 +1015,55 @@ footer strong {
     line-height: 1.8;
 }
 
+
+/* =====================================
+   개인 기부 현황 및 최근 기부
+===================================== */
+.data-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 20px;
+}
+.refresh-button {
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 14px;
+    background: var(--primary);
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.refresh-button:disabled { opacity: .6; cursor: wait; }
+.my-donation-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+.my-donation-item {
+    padding: 16px 10px;
+    text-align: center;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+.my-donation-item span { display:block; color:var(--subtext); font-size:12px; }
+.my-donation-item strong { display:block; margin-top:8px; color:var(--primary); font-size:21px; }
+.recent-item {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:14px 2px;
+    border-bottom:1px solid var(--border);
+    font-size:14px;
+}
+.recent-item:last-child { border-bottom:0; }
+.recent-meta { color:var(--subtext); font-size:12px; margin-top:5px; }
+.recent-type { color:var(--primary); font-weight:bold; white-space:nowrap; }
+.data-empty { padding:22px 8px; text-align:center; color:var(--subtext); font-size:14px; }
+
 /* =====================================
    15. 모바일
 ===================================== */
@@ -1280,6 +1329,32 @@ footer strong {
     <div class="current-user">
         <span>👤 접속 중인 회원: <strong id="currentNickname">-</strong></span>
         <button type="button" onclick="changeNickname()">닉네임 변경</button>
+    </div>
+
+    <div class="data-toolbar">
+        <span id="databaseStatus" style="font-size:12px;color:#64748b;">데이터 연결 확인 중...</span>
+        <button class="refresh-button" id="refreshButton" type="button" onclick="manualRefresh()">↻ 새로고침</button>
+    </div>
+
+    <div class="page-box">
+        <h3 style="margin-top:0;">🙋 내 기부 현황</h3>
+        <p style="font-size:13px;color:#64748b;margin-bottom:18px;">현재 로그인한 계정의 누적 기부 기록이야.</p>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:18px;">
+            <strong id="myDonationTotal" style="font-size:32px;color:#2563eb;">0회</strong>
+            <span style="font-size:13px;color:#64748b;">총 기부 횟수</span>
+        </div>
+        <div class="my-donation-grid" id="myDonationBreakdown">
+            <div class="my-donation-item"><span>💇 머리카락</span><strong>0</strong></div>
+            <div class="my-donation-item"><span>👀 눈썹털</span><strong>0</strong></div>
+            <div class="my-donation-item"><span>🥸 콧수염</span><strong>0</strong></div>
+            <div class="my-donation-item"><span>💪 겨드랑이털</span><strong>0</strong></div>
+        </div>
+    </div>
+
+    <div class="page-box">
+        <h3 style="margin-top:0;">🕒 최근 기부 내역</h3>
+        <p style="font-size:13px;color:#64748b;">가장 최근에 등록된 기부 20건이 표시돼.</p>
+        <div id="recentDonations"><div class="data-empty">기록을 불러오는 중...</div></div>
     </div>
 
     <div class="total-card">
@@ -1584,7 +1659,7 @@ footer strong {
     </div>
 
     <p style="font-size:12px;color:#94a3b8;line-height:1.7;">
-        ※ 같은 브라우저에 저장된 기부 기록을 기준으로 표시됩니다.
+        ※ Supabase에 저장된 전체 회원의 기부 기록을 기준으로 표시됩니다.
     </p>
 
 </section>
@@ -2014,6 +2089,8 @@ const DONATION_TYPES = {
 const NICKNAME_KEY = "huisamo_nickname";
 let donations = emptyDonationData();
 let userDonations = [];
+let recentDonations = [];
+let isRefreshing = false;
 let currentNickname = loadNickname();
 let currentUserId = null;
 let databaseReady = false;
@@ -2100,11 +2177,11 @@ async function donate(type) {
     if (!currentNickname) { showNicknameDialog(); return; }
     isDonating = true;
     try {
-        const { error } = await supabaseClient.from("donations").insert({
-            member_id: currentUserId,
-            donation_type: type
+        const { data, error } = await supabaseClient.rpc("submit_hwisamo_donation", {
+            p_donation_type: type
         });
         if (error) throw error;
+        if (!data || data.success !== true) throw new Error("서버에서 기부 요청을 확인하지 못했습니다.");
         await refreshDatabaseData();
     } catch (error) {
         console.error("기부 기록 오류:", error);
@@ -2136,6 +2213,7 @@ async function refreshDatabaseData() {
     };
 
     userDonations = data.members.map(member => ({
+        id: member.id,
         nickname: member.nickname,
         donations: {
             hair: Number(member.donations?.hair) || 0,
@@ -2145,6 +2223,7 @@ async function refreshDatabaseData() {
         }
     }));
 
+    recentDonations = Array.isArray(data.recent_donations) ? data.recent_donations : [];
     updateAll();
 }
 
@@ -2185,6 +2264,8 @@ async function initializeDatabase() {
             showNicknameDialog();
         }
         await refreshDatabaseData();
+        const status = document.getElementById("databaseStatus");
+        if (status) status.textContent = "✓ 데이터베이스 연결 완료";
     } catch (error) {
         console.error("Supabase 연결 오류:", error);
         const errorBox = document.getElementById("databaseStatus");
@@ -2202,6 +2283,90 @@ function updateAll() {
     updateStatistics();
     updateRanking();
     updateHall();
+    updateMyDonationStats();
+    updateRecentDonations();
+}
+
+
+function updateMyDonationStats() {
+    const mine = userDonations.find(user => user.id === currentUserId);
+    const counts = mine ? mine.donations : emptyDonationData();
+    const total = Object.values(counts).reduce((sum, value) => sum + value, 0);
+    const totalElement = document.getElementById("myDonationTotal");
+    const breakdown = document.getElementById("myDonationBreakdown");
+    if (totalElement) totalElement.textContent = total.toLocaleString() + "회";
+    if (!breakdown) return;
+    breakdown.innerHTML = "";
+    Object.keys(DONATION_TYPES).forEach(type => {
+        const item = document.createElement("div");
+        item.className = "my-donation-item";
+        const label = document.createElement("span");
+        label.textContent = DONATION_TYPES[type].emoji + " " + DONATION_TYPES[type].name;
+        const value = document.createElement("strong");
+        value.textContent = counts[type].toLocaleString();
+        item.appendChild(label);
+        item.appendChild(value);
+        breakdown.appendChild(item);
+    });
+}
+
+function formatDonationDate(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat("ko-KR", {
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
+    }).format(date);
+}
+
+function updateRecentDonations() {
+    const container = document.getElementById("recentDonations");
+    if (!container) return;
+    container.innerHTML = "";
+    if (!recentDonations.length) {
+        const empty = document.createElement("div");
+        empty.className = "data-empty";
+        empty.textContent = "아직 기부 기록이 없어.";
+        container.appendChild(empty);
+        return;
+    }
+    recentDonations.forEach(record => {
+        const item = document.createElement("div");
+        item.className = "recent-item";
+        const left = document.createElement("div");
+        const nickname = document.createElement("strong");
+        nickname.textContent = record.nickname || "알 수 없는 회원";
+        const date = document.createElement("div");
+        date.className = "recent-meta";
+        date.textContent = formatDonationDate(record.created_at);
+        left.appendChild(nickname);
+        left.appendChild(date);
+        const type = document.createElement("span");
+        type.className = "recent-type";
+        const info = DONATION_TYPES[record.donation_type];
+        type.textContent = info ? info.emoji + " " + info.name : "기타";
+        item.appendChild(left);
+        item.appendChild(type);
+        container.appendChild(item);
+    });
+}
+
+async function manualRefresh() {
+    if (!databaseReady || isRefreshing) return;
+    const button = document.getElementById("refreshButton");
+    const status = document.getElementById("databaseStatus");
+    isRefreshing = true;
+    if (button) { button.disabled = true; button.textContent = "불러오는 중..."; }
+    try {
+        await refreshDatabaseData();
+        if (status) status.textContent = "✓ 최신 데이터로 업데이트됨";
+    } catch (error) {
+        console.error("수동 새로고침 오류:", error);
+        if (status) status.textContent = "새로고침 실패. 잠시 후 다시 시도해줘.";
+    } finally {
+        isRefreshing = false;
+        if (button) { button.disabled = false; button.textContent = "↻ 새로고침"; }
+    }
 }
 
 function updateHome() {
