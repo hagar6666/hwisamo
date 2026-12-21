@@ -1247,7 +1247,7 @@ footer strong {
     </button>
 
     <div class="logo">
-        HUISAMO
+        HWISAMO
     </div>
 
     <h1>
@@ -1969,7 +1969,7 @@ footer strong {
 
 <footer>
 
-    <strong>HUISAMO</strong>
+    <strong>HWISAMO</strong>
 
     <br>
 
@@ -1981,20 +1981,28 @@ footer strong {
 
     <br><br>
 
-    © 2026 HUISAMO. All rights reserved.
+    © 2026 HWISAMO. All rights reserved.
 
 </footer>
 
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <!-- =====================================
      JAVASCRIPT
 ===================================== -->
 
 <script>
-
 /* =====================================
-   1. 기부 항목 및 저장 키
+   HWISAMO - Supabase database version
 ===================================== */
+
+const SUPABASE_URL = "https://hmisidiiaufalgyjbdue.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cxsLXi_htTPYbNhuDDlOMw_2g7n-1v7";
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
 
 const DONATION_TYPES = {
     hair: { name: "머리카락", emoji: "💇" },
@@ -2003,101 +2011,32 @@ const DONATION_TYPES = {
     armpit: { name: "겨드랑이털", emoji: "💪" }
 };
 
-const STORAGE_KEY = "huisamo_donations";
-const USER_DONATIONS_KEY = "huisamo_user_donations";
 const NICKNAME_KEY = "huisamo_nickname";
-
-let donations = loadDonations();
-let userDonations = loadUserDonations();
+let donations = emptyDonationData();
+let userDonations = [];
 let currentNickname = loadNickname();
-
-/* =====================================
-   2. 데이터 불러오기 / 저장
-===================================== */
+let currentUserId = null;
+let databaseReady = false;
+let isSavingNickname = false;
+let isDonating = false;
 
 function emptyDonationData() {
     return { hair: 0, eyebrow: 0, mustache: 0, armpit: 0 };
 }
 
-function sanitizeDonationData(value) {
-    const result = emptyDonationData();
-
-    if (!value || typeof value !== "object" || Array.isArray(value)) {
-        return result;
-    }
-
-    Object.keys(result).forEach(type => {
-        if (Number.isSafeInteger(value[type]) && value[type] >= 0) {
-            result[type] = value[type];
-        }
-    });
-
-    return result;
-}
-
-function loadDonations() {
-    try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        return sanitizeDonationData(saved);
-    } catch (error) {
-        console.error("전체 기부 데이터를 불러오지 못했습니다.", error);
-        return emptyDonationData();
-    }
-}
-
-function loadUserDonations() {
-    try {
-        const saved = JSON.parse(localStorage.getItem(USER_DONATIONS_KEY));
-        if (!Array.isArray(saved)) return [];
-
-        return saved
-            .filter(user =>
-                user &&
-                typeof user.nickname === "string" &&
-                user.nickname.trim() &&
-                user.donations &&
-                typeof user.donations === "object"
-            )
-            .map(user => ({
-                nickname: user.nickname.trim(),
-                donations: sanitizeDonationData(user.donations)
-            }));
-    } catch (error) {
-        console.error("회원별 기부 데이터를 불러오지 못했습니다.", error);
-        return [];
-    }
-}
-
 function loadNickname() {
-    try {
-        const saved = localStorage.getItem(NICKNAME_KEY);
-        return typeof saved === "string" ? saved.trim() : "";
-    } catch (error) {
-        console.error("닉네임을 불러오지 못했습니다.", error);
-        return "";
-    }
+    try { return (localStorage.getItem(NICKNAME_KEY) || "").trim(); }
+    catch (error) { return ""; }
 }
 
-function saveAllData() {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(donations));
-        localStorage.setItem(USER_DONATIONS_KEY, JSON.stringify(userDonations));
-        return true;
-    } catch (error) {
-        console.error("기부 데이터를 저장하지 못했습니다.", error);
-        alert("기부 내역 저장에 실패했습니다. 브라우저 저장 공간을 확인해주세요.");
-        return false;
-    }
+function updateCurrentNickname() {
+    const element = document.getElementById("currentNickname");
+    if (element) element.textContent = currentNickname || "미설정";
 }
-
-/* =====================================
-   3. 닉네임
-===================================== */
 
 function showNicknameDialog() {
     const overlay = document.getElementById("nicknameOverlay");
     const input = document.getElementById("nicknameInput");
-
     overlay.classList.remove("hidden");
     document.body.style.overflow = "hidden";
     document.getElementById("nicknameError").textContent = "";
@@ -2110,56 +2049,42 @@ function hideNicknameDialog() {
     document.body.style.overflow = "";
 }
 
-function saveNickname(name) {
+function changeNickname() { showNicknameDialog(); }
+
+async function saveNickname(name) {
+    if (!databaseReady || !currentUserId || isSavingNickname) return;
+    isSavingNickname = true;
+    const errorElement = document.getElementById("nicknameError");
+    errorElement.textContent = "닉네임을 저장하는 중...";
     try {
-        localStorage.setItem(NICKNAME_KEY, name);
+        const { error } = await supabaseClient
+            .from("members")
+            .upsert({ id: currentUserId, nickname: name }, { onConflict: "id" });
+        if (error) throw error;
+
         currentNickname = name;
-        updateCurrentNickname();
+        localStorage.setItem(NICKNAME_KEY, name);
         hideNicknameDialog();
-        updateAll();
-        return true;
+        await refreshDatabaseData();
     } catch (error) {
-        console.error("닉네임을 저장하지 못했습니다.", error);
-        document.getElementById("nicknameError").textContent =
-            "닉네임 저장에 실패했습니다. 브라우저 설정을 확인해주세요.";
-        return false;
+        console.error("닉네임 저장 오류:", error);
+        errorElement.textContent = error.code === "23505"
+            ? "이미 사용 중인 닉네임이야. 다른 닉네임을 입력해줘."
+            : "닉네임 저장에 실패했어. DB 설정과 연결 상태를 확인해줘.";
+    } finally {
+        isSavingNickname = false;
     }
 }
 
-function updateCurrentNickname() {
-    const element = document.getElementById("currentNickname");
-    if (element) element.textContent = currentNickname || "미설정";
-}
-
-function changeNickname() {
-    showNicknameDialog();
-}
-
-document.getElementById("nicknameForm").addEventListener("submit", function(event) {
+document.getElementById("nicknameForm").addEventListener("submit", async function(event) {
     event.preventDefault();
-
     const input = document.getElementById("nicknameInput");
     const error = document.getElementById("nicknameError");
     const name = input.value.trim();
-
-    if (!name) {
-        error.textContent = "닉네임을 입력해주세요.";
-        input.focus();
-        return;
-    }
-
-    if (name.length > 20) {
-        error.textContent = "닉네임은 20자 이내로 입력해주세요.";
-        input.focus();
-        return;
-    }
-
-    saveNickname(name);
+    if (!name) { error.textContent = "닉네임을 입력해줘."; input.focus(); return; }
+    if (name.length > 20) { error.textContent = "닉네임은 20자 이내로 입력해줘."; input.focus(); return; }
+    await saveNickname(name);
 });
-
-/* =====================================
-   4. 기부량 계산 및 기부 처리
-===================================== */
 
 function getTotal() {
     return Object.values(donations).reduce((sum, value) => sum + value, 0);
@@ -2169,51 +2094,96 @@ function getUserTotal(user) {
     return Object.values(user.donations).reduce((sum, value) => sum + value, 0);
 }
 
-function donate(type) {
-    if (!Object.hasOwn(DONATION_TYPES, type)) return;
-
-    if (!currentNickname) {
-        showNicknameDialog();
-        return;
+async function donate(type) {
+    if (!Object.hasOwn(DONATION_TYPES, type) || isDonating) return;
+    if (!databaseReady) { alert("데이터베이스에 연결하는 중이야. 잠시 후 다시 시도해줘."); return; }
+    if (!currentNickname) { showNicknameDialog(); return; }
+    isDonating = true;
+    try {
+        const { error } = await supabaseClient.from("donations").insert({
+            member_id: currentUserId,
+            donation_type: type
+        });
+        if (error) throw error;
+        await refreshDatabaseData();
+    } catch (error) {
+        console.error("기부 기록 오류:", error);
+        alert("기부 기록 저장에 실패했어. 잠시 후 다시 시도해줘.");
+    } finally {
+        isDonating = false;
     }
+}
 
-    if (donations[type] >= Number.MAX_SAFE_INTEGER) {
-        alert("기부 개수가 너무 많습니다.");
-        return;
-    }
+async function refreshDatabaseData() {
+    const [{ data: members, error: membersError }, { data: records, error: recordsError }] = await Promise.all([
+        supabaseClient.from("members").select("id,nickname"),
+        supabaseClient.from("donations").select("member_id,donation_type")
+    ]);
+    if (membersError) throw membersError;
+    if (recordsError) throw recordsError;
 
-    let user = userDonations.find(
-        item => item.nickname === currentNickname
-    );
-
-    if (!user) {
-        user = {
-            nickname: currentNickname,
-            donations: emptyDonationData()
-        };
-        userDonations.push(user);
-    }
-
-    if (user.donations[type] >= Number.MAX_SAFE_INTEGER) {
-        alert("회원님의 기부 기록이 너무 많습니다.");
-        return;
-    }
-
-    donations[type]++;
-    user.donations[type]++;
-
-    if (!saveAllData()) {
-        donations[type]--;
-        user.donations[type]--;
-        return;
-    }
-
+    donations = emptyDonationData();
+    const byMember = new Map();
+    (members || []).forEach(member => {
+        byMember.set(member.id, { nickname: member.nickname, donations: emptyDonationData() });
+    });
+    (records || []).forEach(record => {
+        if (!Object.hasOwn(DONATION_TYPES, record.donation_type)) return;
+        donations[record.donation_type]++;
+        const member = byMember.get(record.member_id);
+        if (member) member.donations[record.donation_type]++;
+    });
+    userDonations = Array.from(byMember.values());
     updateAll();
 }
 
-/* =====================================
-   5. 전체 화면 갱신
-===================================== */
+async function initializeDatabase() {
+    try {
+        let { data: { session } } = await supabaseClient.auth.getSession();
+        if (!session) {
+            const { data, error } = await supabaseClient.auth.signInAnonymously();
+            if (error) throw error;
+            session = data.session;
+        }
+        if (!session?.user?.id) throw new Error("인증 사용자를 확인할 수 없습니다.");
+        currentUserId = session.user.id;
+
+        const { data: profile, error: profileError } = await supabaseClient
+            .from("members").select("nickname").eq("id", currentUserId).maybeSingle();
+        if (profileError) throw profileError;
+
+        databaseReady = true;
+        if (profile?.nickname) {
+            currentNickname = profile.nickname;
+            localStorage.setItem(NICKNAME_KEY, currentNickname);
+        } else if (currentNickname) {
+            // 기존 브라우저 닉네임을 새 DB 프로필에 한 번 등록
+            const { error } = await supabaseClient.from("members").insert({
+                id: currentUserId,
+                nickname: currentNickname
+            });
+            if (error) {
+                if (error.code === "23505") {
+                    currentNickname = "";
+                    localStorage.removeItem(NICKNAME_KEY);
+                    showNicknameDialog();
+                    document.getElementById("nicknameError").textContent = "이 닉네임은 이미 사용 중이야. 다른 닉네임을 입력해줘.";
+                } else throw error;
+            }
+        } else {
+            showNicknameDialog();
+        }
+        await refreshDatabaseData();
+    } catch (error) {
+        console.error("Supabase 연결 오류:", error);
+        const errorBox = document.getElementById("databaseStatus");
+        if (errorBox) {
+            errorBox.textContent = "DB 연결 실패: Supabase 설정에서 Anonymous Sign-Ins와 SQL 설정을 확인해줘.";
+            errorBox.style.display = "block";
+        }
+        alert("데이터베이스 연결에 실패했어. Supabase SQL 설정과 Anonymous Sign-Ins 설정을 확인해줘.");
+    }
+}
 
 function updateAll() {
     updateCurrentNickname();
@@ -2224,278 +2194,122 @@ function updateAll() {
 }
 
 function updateHome() {
-    document.getElementById("total").textContent =
-        getTotal().toLocaleString();
-
+    document.getElementById("total").textContent = getTotal().toLocaleString();
     Object.keys(DONATION_TYPES).forEach(type => {
-        document.getElementById(type).textContent =
-            donations[type].toLocaleString() + "개";
+        document.getElementById(type).textContent = donations[type].toLocaleString() + "개";
     });
 }
 
-/* =====================================
-   6. 기부 통계
-===================================== */
-
 function getSortedTypes() {
-    return Object.keys(DONATION_TYPES).sort((a, b) => {
-        if (donations[b] !== donations[a]) {
-            return donations[b] - donations[a];
-        }
-        return Object.keys(DONATION_TYPES).indexOf(a) -
-               Object.keys(DONATION_TYPES).indexOf(b);
-    });
+    return Object.keys(DONATION_TYPES).sort((a, b) =>
+        donations[b] - donations[a] || Object.keys(DONATION_TYPES).indexOf(a) - Object.keys(DONATION_TYPES).indexOf(b)
+    );
 }
 
 function updateStatistics() {
     const total = getTotal();
-
-    document.getElementById("statTotal").textContent =
-        total.toLocaleString() + "개";
-
+    document.getElementById("statTotal").textContent = total.toLocaleString() + "개";
     const container = document.getElementById("statBars");
     container.innerHTML = "";
-
     Object.keys(DONATION_TYPES).forEach(type => {
         const info = DONATION_TYPES[type];
         const value = donations[type];
         const percentage = total === 0 ? 0 : (value / total) * 100;
-
-        const row = document.createElement("div");
-        row.className = "stat-row";
-
-        const label = document.createElement("div");
-        label.className = "stat-label";
-
-        const name = document.createElement("span");
-        name.textContent = info.emoji + " " + info.name;
-
-        const amount = document.createElement("strong");
-        amount.textContent =
-            value.toLocaleString() + "개 (" + percentage.toFixed(1) + "%)";
-
-        label.appendChild(name);
-        label.appendChild(amount);
-
-        const progress = document.createElement("div");
-        progress.className = "progress";
-
-        const fill = document.createElement("div");
-        fill.className = "progress-fill";
-        fill.style.width = percentage + "%";
-
-        progress.appendChild(fill);
-        row.appendChild(label);
-        row.appendChild(progress);
-        container.appendChild(row);
+        const row = document.createElement("div"); row.className = "stat-row";
+        const label = document.createElement("div"); label.className = "stat-label";
+        const name = document.createElement("span"); name.textContent = info.emoji + " " + info.name;
+        const amount = document.createElement("strong"); amount.textContent = value.toLocaleString() + "개 (" + percentage.toFixed(1) + "%)";
+        label.appendChild(name); label.appendChild(amount);
+        const progress = document.createElement("div"); progress.className = "progress";
+        const fill = document.createElement("div"); fill.className = "progress-fill"; fill.style.width = percentage + "%";
+        progress.appendChild(fill); row.appendChild(label); row.appendChild(progress); container.appendChild(row);
     });
-
     const winner = getSortedTypes()[0];
-    document.getElementById("statWinner").textContent =
-        donations[winner] === 0
-            ? "아직 기부 기록이 없습니다."
-            : DONATION_TYPES[winner].emoji + " " + DONATION_TYPES[winner].name;
+    document.getElementById("statWinner").textContent = donations[winner] === 0
+        ? "아직 기부 기록이 없습니다." : DONATION_TYPES[winner].emoji + " " + DONATION_TYPES[winner].name;
 }
 
-/* =====================================
-   7. 회원별 기부 랭킹
-===================================== */
-
 function getSortedUsers() {
-    return userDonations
-        .map(user => ({
-            nickname: user.nickname,
-            total: getUserTotal(user)
-        }))
+    return userDonations.map(user => ({ nickname: user.nickname, total: getUserTotal(user) }))
         .filter(user => user.total > 0)
-        .sort((a, b) => b.total - a.total ||
-            a.nickname.localeCompare(b.nickname, "ko"));
+        .sort((a, b) => b.total - a.total || a.nickname.localeCompare(b.nickname, "ko"));
 }
 
 function updateRanking() {
     const container = document.getElementById("rankingList");
     container.innerHTML = "";
-
     const sorted = getSortedUsers();
-
     if (sorted.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "rank-empty";
+        const empty = document.createElement("div"); empty.className = "rank-empty";
         empty.textContent = "아직 회원 기부 기록이 없습니다. 첫 번째 기부자가 되어보세요!";
-        container.appendChild(empty);
-        return;
+        container.appendChild(empty); return;
     }
-
     sorted.forEach((user, index) => {
-        const item = document.createElement("div");
-        item.className = "rank-item";
-
+        const item = document.createElement("div"); item.className = "rank-item";
         if (index === 0) item.classList.add("rank-first");
-
-        const left = document.createElement("div");
-        left.className = "rank-left";
-
-        const number = document.createElement("div");
-        number.className = "rank-number";
-        number.textContent = index + 1;
-
-        const name = document.createElement("div");
-        name.className = "rank-name";
-        name.textContent = user.nickname +
-            (user.nickname === currentNickname ? " (나)" : "");
-
-        const count = document.createElement("div");
-        count.className = "rank-count";
-        count.textContent = user.total.toLocaleString() + "회";
-
-        left.appendChild(number);
-        left.appendChild(name);
-        item.appendChild(left);
-        item.appendChild(count);
-        container.appendChild(item);
+        const left = document.createElement("div"); left.className = "rank-left";
+        const number = document.createElement("div"); number.className = "rank-number"; number.textContent = index + 1;
+        const name = document.createElement("div"); name.className = "rank-name";
+        name.textContent = user.nickname + (user.nickname === currentNickname ? " (나)" : "");
+        const count = document.createElement("div"); count.className = "rank-count"; count.textContent = user.total.toLocaleString() + "회";
+        left.appendChild(number); left.appendChild(name); item.appendChild(left); item.appendChild(count); container.appendChild(item);
     });
 }
-
-/* =====================================
-   8. 명예의 전당 (기존 항목별 순위 유지)
-===================================== */
 
 function updateHall() {
-    const sorted = getSortedTypes();
-    const winner = sorted[0];
-    const value = donations[winner];
-
+    const sorted = getSortedTypes(); const winner = sorted[0]; const value = donations[winner];
     const nameElement = document.getElementById("hallName");
     const countElement = document.getElementById("hallCount");
-
-    if (value === 0) {
-        nameElement.textContent = "아직 기록이 없습니다.";
-        countElement.textContent = "첫 번째 기부자가 되어보세요!";
-    } else {
-        nameElement.textContent =
-            DONATION_TYPES[winner].emoji + " " + DONATION_TYPES[winner].name;
-        countElement.textContent = value.toLocaleString() + "개 기부";
-    }
-
-    const container = document.getElementById("hallRanking");
-    container.innerHTML = "";
-
+    if (value === 0) { nameElement.textContent = "아직 기록이 없습니다."; countElement.textContent = "첫 번째 기부자가 되어보세요!"; }
+    else { nameElement.textContent = DONATION_TYPES[winner].emoji + " " + DONATION_TYPES[winner].name; countElement.textContent = value.toLocaleString() + "개 기부"; }
+    const container = document.getElementById("hallRanking"); container.innerHTML = "";
     sorted.forEach((type, index) => {
-        const item = document.createElement("div");
-        item.className = "rank-item";
-
-        const left = document.createElement("div");
-        left.className = "rank-left";
-
-        const number = document.createElement("div");
-        number.className = "rank-number";
-        number.textContent = "#" + (index + 1);
-
-        const name = document.createElement("div");
-        name.className = "rank-name";
-        name.textContent =
-            DONATION_TYPES[type].emoji + " " + DONATION_TYPES[type].name;
-
-        const count = document.createElement("div");
-        count.className = "rank-count";
-        count.textContent = donations[type].toLocaleString() + "개";
-
-        left.appendChild(number);
-        left.appendChild(name);
-        item.appendChild(left);
-        item.appendChild(count);
-        container.appendChild(item);
+        const item = document.createElement("div"); item.className = "rank-item";
+        const left = document.createElement("div"); left.className = "rank-left";
+        const number = document.createElement("div"); number.className = "rank-number"; number.textContent = "#" + (index + 1);
+        const name = document.createElement("div"); name.className = "rank-name"; name.textContent = DONATION_TYPES[type].emoji + " " + DONATION_TYPES[type].name;
+        const count = document.createElement("div"); count.className = "rank-count"; count.textContent = donations[type].toLocaleString() + "개";
+        left.appendChild(number); left.appendChild(name); item.appendChild(left); item.appendChild(count); container.appendChild(item);
     });
 }
-
-/* =====================================
-   9. 사이드 메뉴
-===================================== */
 
 function openMenu() {
     document.getElementById("sidebar").classList.add("active");
     document.getElementById("menuOverlay").classList.add("active");
     document.body.style.overflow = "hidden";
 }
-
 function closeMenu() {
     document.getElementById("sidebar").classList.remove("active");
     document.getElementById("menuOverlay").classList.remove("active");
-    if (document.getElementById("nicknameOverlay").classList.contains("hidden")) {
-        document.body.style.overflow = "";
-    }
+    if (document.getElementById("nicknameOverlay").classList.contains("hidden")) document.body.style.overflow = "";
 }
-
 document.addEventListener("keydown", function(event) {
-    if (event.key === "Escape" &&
-        document.getElementById("nicknameOverlay").classList.contains("hidden")) {
-        closeMenu();
-    }
+    if (event.key === "Escape" && document.getElementById("nicknameOverlay").classList.contains("hidden")) closeMenu();
 });
-
-/* =====================================
-   10. 페이지 이동
-===================================== */
-
 function showPage(pageId) {
-    const target = document.getElementById(pageId);
-    if (!target) return;
-
-    document.querySelectorAll(".page").forEach(page => {
-        page.classList.remove("active");
-    });
-
-    target.classList.add("active");
-    closeMenu();
-    updateAll();
-
+    const target = document.getElementById(pageId); if (!target) return;
+    document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+    target.classList.add("active"); closeMenu(); updateAll();
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
-/* =====================================
-   11. 모모성형외과 바로가기
-===================================== */
-
 function openMomo() {
     closeMenu();
-    window.open(
-        "https://www.google.com/search?q=모모성형외과",
-        "_blank",
-        "noopener,noreferrer"
-    );
+    window.open("https://www.google.com/search?q=모모성형외과", "_blank", "noopener,noreferrer");
 }
 
-/* =====================================
-   12. 다른 탭에서 저장 데이터 변경 감지
-===================================== */
-
-window.addEventListener("storage", function(event) {
-    if (event.key === STORAGE_KEY) {
-        donations = loadDonations();
+// 다른 사용자의 변경 내용은 탭으로 돌아오거나 새로고침할 때 다시 불러옵니다.
+window.addEventListener("focus", () => {
+    if (databaseReady) refreshDatabaseData().catch(error => console.error("데이터 새로고침 오류:", error));
+});
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && databaseReady) {
+        refreshDatabaseData().catch(error => console.error("데이터 새로고침 오류:", error));
     }
-
-    if (event.key === USER_DONATIONS_KEY) {
-        userDonations = loadUserDonations();
-    }
-
-    if (event.key === NICKNAME_KEY) {
-        currentNickname = loadNickname();
-        if (!currentNickname) showNicknameDialog();
-    }
-
-    updateAll();
 });
 
-/* =====================================
-   13. 최초 실행
-===================================== */
-
+// 최초 화면 표시 후 Supabase 세션 및 공유 데이터 불러오기
 updateAll();
-
-if (!currentNickname) {
-    showNicknameDialog();
-}
-
+initializeDatabase();
 </script>
 
 </body>
