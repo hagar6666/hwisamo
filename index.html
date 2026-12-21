@@ -1690,7 +1690,7 @@ footer strong {
     </button>
 
     <h2 class="page-heading">
-        📜 휘사모 휘칙
+        📜 휘사모 회칙
     </h2>
 
     <p class="page-subtitle">
@@ -1711,19 +1711,45 @@ footer strong {
 
         <div class="rule-item">
 
-            <strong>제2조. 회원 간의 인사</strong>
+            <strong>제2조. 회원 간의 존중</strong>
 
-            모든 회원간의 인사는 휘치로 통일한다
+            모든 회원은 서로를 존중하고 배려해야 한다.
 
         </div>
 
 
         <div class="rule-item">
 
-            <strong>제3조. 제한물품</strong>
+            <strong>제3조. 기부 참여</strong>
 
-            가위 또는 전독시(다른 소설책)책으로 다른사람을 때리거나 위협하는 행위는 금지된다
+            기부는 자유롭게 참여할 수 있다.
 
+        </div>
+
+
+        <div class="rule-item">
+
+            <strong>제4조. 기부 기록</strong>
+
+            허위 기부 기록을 만들지 않는다.
+
+        </div>
+
+
+        <div class="rule-item">
+
+            <strong>제5조. 운영진</strong>
+
+            운영진의 공지와 안내를 확인한다.
+
+        </div>
+
+
+        <div class="rule-item">
+
+            <strong>제6조. 사이트 이용</strong>
+
+            홈페이지를 올바른 목적으로 이용한다.
 
         </div>
 
@@ -2090,46 +2116,35 @@ async function donate(type) {
 
 // Supabase REST API는 기본적으로 한 번에 최대 1,000개 행만 반환하므로
 // range()로 페이지를 나누어 모든 회원과 기부 기록을 가져온다.
-async function fetchAllRows(tableName, columns) {
-    const pageSize = 1000;
-    const allRows = [];
-    let offset = 0;
-
-    while (true) {
-        const { data, error } = await supabaseClient
-            .from(tableName)
-            .select(columns)
-            .order("id", { ascending: true })
-            .range(offset, offset + pageSize - 1);
-        if (error) throw error;
-
-        const page = data || [];
-        allRows.push(...page);
-        if (page.length < pageSize) break;
-        offset += pageSize;
+// 통계와 회원별 기부 횟수는 Supabase RPC에서 집계해 가져옵니다.
+// donations 전체 행을 브라우저로 내려받지 않으므로 1,000개 제한의 영향을 받지 않습니다.
+async function refreshDatabaseData() {
+    const { data, error } = await supabaseClient.rpc("get_hwisamo_stats");
+    if (error) {
+        console.error("기부 통계 조회 오류:", error);
+        throw error;
+    }
+    if (!data || !Array.isArray(data.members) || !data.totals) {
+        throw new Error("기부 통계 응답 형식이 올바르지 않습니다.");
     }
 
-    return allRows;
-}
+    donations = {
+        hair: Number(data.totals.hair) || 0,
+        eyebrow: Number(data.totals.eyebrow) || 0,
+        mustache: Number(data.totals.mustache) || 0,
+        armpit: Number(data.totals.armpit) || 0
+    };
 
-async function refreshDatabaseData() {
-    const [members, records] = await Promise.all([
-        fetchAllRows("members", "id,nickname"),
-        fetchAllRows("donations", "member_id,donation_type")
-    ]);
+    userDonations = data.members.map(member => ({
+        nickname: member.nickname,
+        donations: {
+            hair: Number(member.donations?.hair) || 0,
+            eyebrow: Number(member.donations?.eyebrow) || 0,
+            mustache: Number(member.donations?.mustache) || 0,
+            armpit: Number(member.donations?.armpit) || 0
+        }
+    }));
 
-    donations = emptyDonationData();
-    const byMember = new Map();
-    members.forEach(member => {
-        byMember.set(member.id, { nickname: member.nickname, donations: emptyDonationData() });
-    });
-    records.forEach(record => {
-        if (!Object.hasOwn(DONATION_TYPES, record.donation_type)) return;
-        donations[record.donation_type]++;
-        const member = byMember.get(record.member_id);
-        if (member) member.donations[record.donation_type]++;
-    });
-    userDonations = Array.from(byMember.values());
     updateAll();
 }
 
