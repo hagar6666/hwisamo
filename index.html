@@ -1064,6 +1064,36 @@ footer strong {
 .recent-type { color:var(--primary); font-weight:bold; white-space:nowrap; }
 .data-empty { padding:22px 8px; text-align:center; color:var(--subtext); font-size:14px; }
 
+
+/* =====================================
+   HWISAMO CHESS
+===================================== */
+.chess-mode-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.chess-mode-card { border:1px solid var(--border); border-radius:16px; padding:24px 16px; background:#fff; text-align:center; cursor:pointer; transition:.2s; }
+.chess-mode-card:hover { border-color:var(--primary); transform:translateY(-3px); box-shadow:var(--shadow); }
+.chess-mode-icon { font-size:42px; margin-bottom:12px; }
+.chess-mode-card h3 { margin:0 0 8px; }
+.chess-mode-card p { margin:0; color:var(--subtext); font-size:13px; line-height:1.6; }
+.chess-panel { background:#fff; border-radius:16px; padding:18px; box-shadow:var(--shadow); margin-bottom:16px; }
+.chess-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.chess-actions button,.chess-primary { border:0; border-radius:9px; padding:10px 14px; background:var(--primary); color:#fff; font-weight:bold; cursor:pointer; }
+.chess-actions button.secondary { background:#e2e8f0; color:#334155; }
+.chess-actions button:disabled { opacity:.5; cursor:not-allowed; }
+.chess-board { width:min(100%,560px); aspect-ratio:1; display:grid; grid-template-columns:repeat(8,1fr); border:4px solid #334155; border-radius:5px; overflow:hidden; margin:14px auto; }
+.chess-square { border:0; padding:0; display:flex; align-items:center; justify-content:center; position:relative; aspect-ratio:1; cursor:pointer; font-family:"Segoe UI Symbol","DejaVu Sans",serif; font-size:clamp(22px,6vw,48px); line-height:1; }
+.chess-square.light { background:#f0d9b5; }
+.chess-square.dark { background:#b58863; }
+.chess-square.selected { box-shadow:inset 0 0 0 5px #facc15; }
+.chess-square.target:after { content:""; position:absolute; width:26%; height:26%; border-radius:50%; background:#16653499; }
+.chess-square.capture:after { content:""; position:absolute; inset:4px; border:5px solid #16653499; border-radius:50%; }
+.chess-piece-white { color:#fffdf4; text-shadow:1px 1px 2px #222,-1px -1px 2px #222; }
+.chess-piece-black { color:#171717; text-shadow:0 1px 1px #fff8; }
+.chess-status { font-weight:bold; text-align:center; margin:8px 0; }
+.chess-small { color:var(--subtext); font-size:12px; line-height:1.6; }
+.chess-input { width:100%; max-width:260px; border:1px solid var(--border); border-radius:9px; padding:12px; font-size:15px; }
+.chess-move-list { max-height:150px; overflow:auto; font-size:13px; line-height:1.8; color:#475569; }
+@media(max-width:650px) { .chess-mode-grid { grid-template-columns:1fr; } .chess-panel { padding:13px; } }
+
 /* =====================================
    15. 모바일
 ===================================== */
@@ -1219,6 +1249,13 @@ footer strong {
             <span class="menu-icon">🏆</span>
             기부 랭킹
 
+        </button>
+
+        <button
+            class="menu-item"
+            onclick="showPage('chess')">
+            <span class="menu-icon">♟️</span>
+            온라인 체스
         </button>
 
         <button
@@ -2035,6 +2072,74 @@ footer strong {
 </section>
 
 
+<!-- =====================================
+     PAGE : HWISAMO CHESS
+===================================== -->
+<section class="page" id="chess">
+    <button class="back-button" onclick="showPage('home')">← 홈으로</button>
+    <h2 class="page-heading">♟ HWISAMO CHESS</h2>
+    <p class="page-subtitle">AI와 혼자 두거나, 접속 중인 회원과 실시간으로 대국할 수 있어.</p>
+
+    <div id="chessStart">
+        <div class="chess-mode-grid">
+            <button class="chess-mode-card" onclick="startOfflineChess()">
+                <div class="chess-mode-icon">🤖</div>
+                <h3>오프라인 대국</h3>
+                <p>인터넷 연결 없이 AI와 대국<br>백(나) · 흑(AI)</p>
+            </button>
+            <button class="chess-mode-card" onclick="showOnlineChessLobby()">
+                <div class="chess-mode-icon">🌐</div>
+                <h3>온라인 대국</h3>
+                <p>방을 만들거나 방 코드로 참가<br>다른 회원과 실시간 대국</p>
+            </button>
+        </div>
+        <p class="chess-small" style="margin-top:14px;">※ 오프라인 대국은 사이트와 체스 엔진을 한 번 온라인 상태에서 불러온 뒤 캐시가 준비되어야 인터넷 없이 이용할 수 있어.</p>
+    </div>
+
+    <div id="chessOnlineLobby" class="chess-panel" style="display:none;">
+        <h3 style="margin-top:0;">🌐 온라인 대국</h3>
+        <p class="chess-small">새 방을 만들면 방 코드가 생성돼. 상대방에게 코드를 알려줘.</p>
+        <div class="chess-actions">
+            <button onclick="createChessRoom()">대국방 만들기</button>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--border);margin:18px 0;">
+        <label for="chessRoomCode"><strong>방 코드로 참가</strong></label><br>
+        <input id="chessRoomCode" class="chess-input" maxlength="6" placeholder="6자리 코드" autocomplete="off">
+        <div class="chess-actions"><button onclick="joinChessRoom()">참가하기</button></div>
+        <p id="chessLobbyStatus" class="chess-small" aria-live="polite"></p>
+        <button class="chess-actions button secondary" style="margin-top:8px;" onclick="backToChessStart()">뒤로</button>
+    </div>
+
+    <div id="chessWaiting" class="chess-panel" style="display:none;text-align:center;">
+        <h3>상대를 기다리는 중...</h3>
+        <p>상대방에게 아래 코드를 전달해줘.</p>
+        <div id="chessRoomCodeDisplay" style="font-size:34px;font-weight:800;letter-spacing:6px;color:var(--primary);"></div>
+        <div class="chess-actions" style="justify-content:center;">
+            <button onclick="copyChessRoomCode()">코드 복사</button>
+            <button class="secondary" onclick="leaveChessRoom()">취소</button>
+        </div>
+        <p id="chessWaitingStatus" class="chess-small">상대가 참가하면 대국이 시작돼.</p>
+    </div>
+
+    <div id="chessGame" style="display:none;">
+        <div class="chess-panel">
+            <div class="chess-status" id="chessStatus">백 차례</div>
+            <div class="chess-small" id="chessGameInfo" style="text-align:center;"></div>
+            <div class="chess-board" id="chessBoard" aria-label="체스판"></div>
+            <div class="chess-actions" style="justify-content:center;">
+                <button class="secondary" onclick="undoChessMove()">한 수 무르기</button>
+                <button class="secondary" onclick="restartOfflineChess()">다시 시작</button>
+                <button class="secondary" onclick="leaveChessRoom()">나가기</button>
+            </div>
+        </div>
+        <div class="chess-panel">
+            <strong>기보</strong>
+            <div id="chessMoveList" class="chess-move-list">아직 둔 수가 없어.</div>
+        </div>
+    </div>
+</section>
+
+
 </main>
 
 
@@ -2483,9 +2588,324 @@ document.addEventListener("visibilitychange", () => {
     }
 });
 
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("오프라인 캐시 등록 실패:", err)));
+}
+
 // 최초 화면 표시 후 Supabase 세션 및 공유 데이터 불러오기
 updateAll();
 initializeDatabase();
+
+/* =====================================
+   HWISAMO CHESS
+   chess.js는 서비스 워커가 최초 온라인 접속 때 캐시해 오프라인에서도 사용
+===================================== */
+const CHESS_ENGINE_URL = "https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js";
+let chessGame = null;
+let chessMode = null;
+let chessSelected = null;
+let chessHistory = [];
+let chessRoom = null;
+let chessRoomChannel = null;
+let chessColor = null;
+let chessBusy = false;
+
+function loadChessEngine() {
+    return new Promise((resolve, reject) => {
+        if (window.Chess) return resolve();
+        const old = document.querySelector('script[data-chess-engine="true"]');
+        if (old) {
+            old.addEventListener("load", resolve, {once:true});
+            old.addEventListener("error", reject, {once:true});
+            return;
+        }
+        const script = document.createElement("script");
+        script.src = CHESS_ENGINE_URL;
+        script.dataset.chessEngine = "true";
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("체스 엔진을 불러오지 못했어. 온라인 상태에서 사이트를 한 번 새로고침해줘."));
+        document.head.appendChild(script);
+    });
+}
+
+function hideChessPanels() {
+    ["chessStart","chessOnlineLobby","chessWaiting","chessGame"].forEach(id => {
+        document.getElementById(id).style.display = "none";
+    });
+}
+function backToChessStart() {
+    hideChessPanels();
+    document.getElementById("chessStart").style.display = "block";
+}
+function showOnlineChessLobby() {
+    hideChessPanels();
+    document.getElementById("chessOnlineLobby").style.display = "block";
+    document.getElementById("chessLobbyStatus").textContent = "";
+}
+function startOfflineChess() {
+    loadChessEngine().then(() => {
+        chessMode = "offline";
+        chessRoom = null;
+        chessColor = "w";
+        chessGame = new Chess();
+        chessHistory = [];
+        chessSelected = null;
+        showChessGame();
+    }).catch(error => alert(error.message));
+}
+function showChessGame() {
+    hideChessPanels();
+    document.getElementById("chessGame").style.display = "block";
+    renderChessBoard();
+}
+function chessPieceGlyph(piece) {
+    const pieces = {wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟︎"};
+    return pieces[piece.color + piece.type] || "";
+}
+function renderChessBoard() {
+    if (!chessGame) return;
+    const board = document.getElementById("chessBoard");
+    board.innerHTML = "";
+    const rows = chessColor === "b" ? [...Array(8).keys()].reverse() : [...Array(8).keys()];
+    const cols = chessColor === "b" ? [...Array(8).keys()].reverse() : [...Array(8).keys()];
+    const legalMoves = chessSelected ? chessGame.moves({square:chessSelected, verbose:true}) : [];
+    rows.forEach(r => cols.forEach(c => {
+        const square = "abcdefgh"[c] + (8-r);
+        const piece = chessGame.get(square);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "chess-square " + ((r+c)%2===0 ? "light":"dark");
+        if (chessSelected === square) button.classList.add("selected");
+        if (legalMoves.some(m => m.to === square)) button.classList.add(piece ? "capture":"target");
+        button.setAttribute("aria-label", square + (piece ? " " + piece.color + piece.type : ""));
+        if (piece) {
+            const span = document.createElement("span");
+            span.className = piece.color === "w" ? "chess-piece-white":"chess-piece-black";
+            span.textContent = chessPieceGlyph(piece);
+            button.appendChild(span);
+        }
+        button.addEventListener("click", () => onChessSquare(square));
+        board.appendChild(button);
+    }));
+    const turn = chessGame.turn() === "w" ? "백":"흑";
+    let status = chessGame.in_checkmate() ? "체크메이트!" :
+        chessGame.in_stalemate() ? "스테일메이트 — 무승부" :
+        chessGame.in_draw() ? "무승부" :
+        (turn + " 차례" + (chessGame.in_check() ? " · 체크":""));
+    document.getElementById("chessStatus").textContent = status;
+    document.getElementById("chessGameInfo").textContent =
+        chessMode === "offline" ? "오프라인 · 백: 나 / 흑: AI" :
+        ("온라인 · 방 코드: " + (chessRoom?.code || "") + " · " + (chessColor === "w" ? "백":"흑"));
+    const history = chessGame.history();
+    document.getElementById("chessMoveList").textContent = history.length
+        ? history.map((m,i) => (i%2===0 ? (Math.floor(i/2)+1)+". ":"") + m).join(" ")
+        : "아직 둔 수가 없어.";
+}
+function onChessSquare(square) {
+    if (!chessGame || chessGame.game_over() || chessBusy) return;
+    if (chessMode === "online" && chessGame.turn() !== chessColor) return;
+    const piece = chessGame.get(square);
+    if (chessSelected) {
+        const moves = chessGame.moves({square:chessSelected, verbose:true});
+        const selectedMove = moves.find(m => m.to === square);
+        if (selectedMove) {
+            const move = chessGame.move({from:chessSelected,to:square,promotion:"q"});
+            chessSelected = null;
+            if (move) {
+                if (chessMode === "offline") {
+                    chessHistory.push(chessGame.fen());
+                    renderChessBoard();
+                    if (!chessGame.game_over()) setTimeout(makeChessAIMove, 180);
+                } else submitOnlineChessMove();
+            }
+            renderChessBoard();
+            return;
+        }
+    }
+    if (piece && piece.color === chessGame.turn() &&
+        (chessMode !== "online" || piece.color === chessColor)) chessSelected = square;
+    else chessSelected = null;
+    renderChessBoard();
+}
+function evaluateChessPosition(game) {
+    const values = {p:100,n:320,b:335,r:500,q:900,k:20000};
+    let score = 0;
+    const board = game.board();
+    board.forEach(row => row.forEach(piece => {
+        if (piece) score += (piece.color === "w" ? 1:-1) * values[piece.type];
+    }));
+    return score;
+}
+function minimaxChess(game, depth, alpha, beta, maximizing) {
+    if (depth === 0 || game.game_over()) {
+        if (game.in_checkmate()) return game.turn() === "w" ? -100000-depth : 100000+depth;
+        return evaluateChessPosition(game);
+    }
+    const moves = game.moves({verbose:true});
+    // 셔플해 같은 점수일 때 수가 한 가지로 고정되지 않게 함
+    for (let i=moves.length-1;i>0;i--) {
+        const j=Math.floor(Math.random()*(i+1)); [moves[i],moves[j]]=[moves[j],moves[i]];
+    }
+    if (maximizing) {
+        let best = -Infinity;
+        for (const m of moves) {
+            game.move(m);
+            best = Math.max(best,minimaxChess(game,depth-1,alpha,beta,false));
+            game.undo(); alpha=Math.max(alpha,best);
+            if (beta<=alpha) break;
+        }
+        return best;
+    } else {
+        let best = Infinity;
+        for (const m of moves) {
+            game.move(m);
+            best = Math.min(best,minimaxChess(game,depth-1,alpha,beta,true));
+            game.undo(); beta=Math.min(beta,best);
+            if (beta<=alpha) break;
+        }
+        return best;
+    }
+}
+function makeChessAIMove() {
+    if (chessMode !== "offline" || chessGame.game_over() || chessGame.turn() !== "b") return;
+    chessBusy = true;
+    const moves = chessGame.moves({verbose:true});
+    let bestMove = null, bestScore = Infinity;
+    for (const move of moves) {
+        chessGame.move(move);
+        const score = minimaxChess(chessGame, 2, -Infinity, Infinity, true);
+        chessGame.undo();
+        if (score < bestScore) { bestScore=score; bestMove=move; }
+    }
+    if (bestMove) {
+        chessGame.move(bestMove);
+        chessHistory.push(chessGame.fen());
+    }
+    chessBusy = false;
+    renderChessBoard();
+}
+function undoChessMove() {
+    if (chessMode !== "offline" || !chessGame || chessBusy) return;
+    chessGame.undo();
+    if (chessGame.turn() === "b") chessGame.undo();
+    chessSelected = null;
+    renderChessBoard();
+}
+function restartOfflineChess() {
+    if (chessMode !== "offline") return;
+    chessGame = new Chess();
+    chessSelected = null;
+    chessHistory = [];
+    renderChessBoard();
+}
+async function ensureChessAuth() {
+    if (!currentUserId) {
+        const {data:{session},error} = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        if (!session) {
+            const {data, error: signInError} = await supabaseClient.auth.signInAnonymously();
+            if (signInError) throw signInError;
+            session = data.session;
+        }
+        if (!session?.user?.id) throw new Error("로그인이 준비되지 않았어. 잠시 후 다시 시도해줘.");
+        currentUserId = session.user.id;
+    }
+}
+function makeChessCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const bytes = new Uint8Array(6);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, b => chars[b % chars.length]).join("");
+}
+async function createChessRoom() {
+    const status = document.getElementById("chessLobbyStatus");
+    try {
+        await ensureChessAuth();
+        const code = makeChessCode();
+        const {data,error} = await supabaseClient.from("chess_rooms").insert({
+            code, white_id:currentUserId, fen:"start", pgn:"", status:"waiting",
+            turn_user_id:currentUserId
+        }).select().single();
+        if (error) throw error;
+        chessRoom = data; chessColor = "w"; chessMode = "online";
+        hideChessPanels();
+        document.getElementById("chessWaiting").style.display = "block";
+        document.getElementById("chessRoomCodeDisplay").textContent = code;
+        subscribeChessRoom();
+    } catch(error) {
+        console.error(error); status.textContent = "방 생성 실패: " + (error.message || "SQL 설정을 확인해줘.");
+    }
+}
+async function joinChessRoom() {
+    const status = document.getElementById("chessLobbyStatus");
+    const code = document.getElementById("chessRoomCode").value.trim().toUpperCase();
+    if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) { status.textContent = "6자리 방 코드를 정확히 입력해줘."; return; }
+    try {
+        await ensureChessAuth();
+        const {data,error} = await supabaseClient.rpc("join_hwisamo_chess_room",{p_code:code});
+        if (error) throw error;
+        chessRoom = data;
+        chessColor = "b";
+        chessMode = "online";
+        await loadOnlineChessPosition();
+        subscribeChessRoom();
+        showChessGame();
+    } catch(error) {
+        console.error(error); status.textContent = "참가 실패: " + (error.message || "방 코드와 SQL 설정을 확인해줘.");
+    }
+}
+function subscribeChessRoom() {
+    if (chessRoomChannel) supabaseClient.removeChannel(chessRoomChannel);
+    chessRoomChannel = supabaseClient.channel("chess-room-" + chessRoom.id)
+        .on("postgres_changes",{event:"UPDATE",schema:"public",table:"chess_rooms",filter:"id=eq."+chessRoom.id},payload => {
+            chessRoom = payload.new;
+            if (chessRoom.status === "active") {
+                if (document.getElementById("chessWaiting").style.display !== "none") showChessGame();
+                loadOnlineChessPosition();
+            } else if (chessRoom.status === "finished") {
+                loadOnlineChessPosition();
+            }
+        }).subscribe();
+}
+async function loadOnlineChessPosition() {
+    if (!chessRoom) return;
+    await loadChessEngine();
+    chessGame = new Chess();
+    if (chessRoom.fen && chessRoom.fen !== "start") chessGame.load(chessRoom.fen);
+    chessSelected = null;
+    renderChessBoard();
+}
+async function submitOnlineChessMove() {
+    if (!chessRoom || chessBusy) return;
+    chessBusy = true;
+    try {
+        const nextId = chessGame.turn() === "w" ? chessRoom.white_id : chessRoom.black_id;
+        const status = chessGame.game_over() ? "finished":"active";
+        const {data,error} = await supabaseClient.from("chess_rooms").update({
+            fen:chessGame.fen(), pgn:chessGame.pgn(), turn_user_id:nextId, status
+        }).eq("id",chessRoom.id).eq("turn_user_id",currentUserId).select().single();
+        if (error) throw error;
+        chessRoom = data;
+        renderChessBoard();
+    } catch(error) {
+        console.error(error);
+        alert("수를 저장하지 못했어. 상대방의 수가 먼저 반영됐는지 확인해줘.");
+        await loadOnlineChessPosition();
+    } finally { chessBusy = false; }
+}
+async function leaveChessRoom() {
+    if (chessRoomChannel) { await supabaseClient.removeChannel(chessRoomChannel); chessRoomChannel=null; }
+    chessRoom = null; chessGame = null; chessMode = null; chessColor = null;
+    chessSelected = null; chessBusy = false;
+    backToChessStart();
+}
+async function copyChessRoomCode() {
+    const code = document.getElementById("chessRoomCodeDisplay").textContent;
+    try { await navigator.clipboard.writeText(code); document.getElementById("chessWaitingStatus").textContent="방 코드가 복사됐어."; }
+    catch { document.getElementById("chessWaitingStatus").textContent="방 코드: " + code; }
+}
+
 </script>
 
 </body>
