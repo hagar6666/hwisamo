@@ -1,0 +1,2502 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>휘사모 | 휘찬이를 사랑하는 모임</title>
+
+<style>
+
+/* =====================================
+   1. 기본 설정
+===================================== */
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #172554;
+    --primary-light: #dbeafe;
+    --background: #f1f5f9;
+    --white: #ffffff;
+    --text: #172554;
+    --subtext: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 5px 25px rgba(15, 23, 42, 0.06);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, "Malgun Gothic", sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+button {
+    font-family: inherit;
+}
+
+button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+/* =====================================
+   2. 상단 헤더
+===================================== */
+
+header {
+    position: relative;
+    min-height: 300px;
+    padding: 75px 20px 65px;
+
+    background:
+        radial-gradient(circle at 85% 15%, #60a5fa55, transparent 35%),
+        linear-gradient(135deg, #172554, #1d4ed8);
+
+    color: white;
+    text-align: center;
+}
+
+.logo {
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 6px;
+    color: #bfdbfe;
+    margin-bottom: 20px;
+}
+
+header h1 {
+    font-size: 36px;
+    line-height: 1.5;
+    margin: 0;
+    font-weight: 800;
+}
+
+header p {
+    color: #dbeafe;
+    font-size: 15px;
+    margin-top: 17px;
+}
+
+/* 메뉴 버튼 */
+
+.menu-button {
+    position: absolute;
+    top: 22px;
+    left: 22px;
+
+    width: 48px;
+    height: 48px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border: 1px solid #ffffff50;
+    border-radius: 12px;
+
+    background: #ffffff20;
+    color: white;
+
+    font-size: 25px;
+    cursor: pointer;
+
+    transition: .2s;
+}
+
+.menu-button:hover {
+    background: #ffffff40;
+    transform: scale(1.05);
+}
+
+/* =====================================
+   3. 사이드 메뉴
+===================================== */
+
+.menu-overlay {
+    position: fixed;
+    inset: 0;
+
+    background: rgba(15, 23, 42, .55);
+
+    z-index: 100;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition: .3s;
+}
+
+.menu-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.sidebar {
+    position: fixed;
+
+    top: 0;
+    left: -320px;
+
+    width: 290px;
+    max-width: 85vw;
+    height: 100vh;
+
+    background: white;
+
+    z-index: 101;
+
+    padding: 25px 20px;
+
+    box-shadow: 5px 0 30px rgba(0,0,0,.12);
+
+    transition: left .3s ease;
+
+    overflow-y: auto;
+}
+
+.sidebar.active {
+    left: 0;
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding-bottom: 22px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.sidebar-header h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.close-button {
+    border: none;
+    background: transparent;
+
+    color: var(--subtext);
+
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.menu-category {
+    font-size: 11px;
+    font-weight: bold;
+    color: #94a3b8;
+
+    letter-spacing: 1.5px;
+
+    margin: 25px 0 12px 5px;
+}
+
+.menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+
+    padding: 14px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: #f8fafc;
+
+    color: #334155;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition: .2s;
+}
+
+.menu-item:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+    transform: translateX(3px);
+}
+
+.menu-item .menu-icon {
+    font-size: 20px;
+}
+
+/* =====================================
+   4. 공통 레이아웃
+===================================== */
+
+.container {
+    max-width: 1000px;
+
+    margin: 0 auto;
+
+    padding: 40px 22px;
+}
+
+.page {
+    display: none;
+
+    animation: pageAppear .25s ease;
+}
+
+.page.active {
+    display: block;
+}
+
+@keyframes pageAppear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-heading {
+    font-size: 29px;
+    margin: 0 0 10px;
+}
+
+.page-subtitle {
+    color: var(--subtext);
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 10px 16px;
+
+    background: var(--primary-light);
+    color: var(--primary);
+
+    border: none;
+    border-radius: 9px;
+
+    font-size: 13px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    margin-bottom: 25px;
+}
+
+.back-button:hover {
+    background: #bfdbfe;
+}
+
+.page-box {
+    background: white;
+
+    padding: 25px;
+
+    border-radius: 16px;
+
+    box-shadow: var(--shadow);
+
+    margin-bottom: 20px;
+}
+
+/* =====================================
+   5. 메인 기부 현황
+===================================== */
+
+.total-card {
+    position: relative;
+    overflow: hidden;
+
+    background: white;
+
+    border-radius: 20px;
+
+    padding: 35px 25px;
+
+    text-align: center;
+
+    box-shadow: var(--shadow);
+
+    margin-bottom: 40px;
+}
+
+.total-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: -65px;
+    right: -65px;
+
+    width: 160px;
+    height: 160px;
+
+    border-radius: 50%;
+
+    background: #dbeafe;
+}
+
+.total-card p {
+    position: relative;
+    color: var(--subtext);
+    margin: 0;
+}
+
+.total-number {
+    position: relative;
+
+    font-size: 48px;
+    font-weight: 800;
+
+    color: var(--primary);
+
+    margin: 15px 0;
+}
+
+.total-unit {
+    font-size: 15px;
+    color: var(--subtext);
+}
+
+.section-title {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.section-description {
+    color: var(--subtext);
+
+    font-size: 14px;
+
+    line-height: 1.7;
+
+    margin-bottom: 25px;
+}
+
+/* =====================================
+   6. 기부 카드
+===================================== */
+
+.grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 20px;
+}
+
+.card {
+    position: relative;
+
+    background: white;
+
+    border-radius: 17px;
+
+    padding: 27px;
+
+    box-shadow: var(--shadow);
+
+    transition: .2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+
+    box-shadow: 0 10px 30px rgba(15,23,42,.09);
+}
+
+.card-icon {
+    width: 55px;
+    height: 55px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #eff6ff;
+
+    border-radius: 15px;
+
+    font-size: 29px;
+
+    margin-bottom: 18px;
+}
+
+.card h3 {
+    margin: 0 0 9px;
+
+    font-size: 20px;
+}
+
+.card-description {
+    color: var(--subtext);
+
+    font-size: 13px;
+
+    line-height: 1.6;
+
+    min-height: 21px;
+}
+
+.card-count {
+    font-size: 30px;
+
+    color: var(--primary);
+
+    font-weight: bold;
+
+    margin: 23px 0;
+}
+
+.donate-button {
+    width: 100%;
+
+    padding: 14px;
+
+    background: var(--primary);
+
+    color: white;
+
+    border: none;
+
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: .2s;
+}
+
+.donate-button:hover {
+    background: #1d4ed8;
+}
+
+.donate-button:active {
+    transform: scale(.97);
+}
+
+/* =====================================
+   7. 운영진 소개
+===================================== */
+
+.members {
+    background: white;
+
+    padding: 27px;
+
+    border-radius: 16px;
+
+    margin-top: 35px;
+
+    box-shadow: var(--shadow);
+}
+
+.members h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.member {
+    display: flex;
+    justify-content: space-between;
+
+    padding: 15px 0;
+
+    border-bottom: 1px solid #f1f5f9;
+
+    color: #475569;
+
+    font-size: 14px;
+}
+
+.member:last-child {
+    border-bottom: none;
+}
+
+.member strong {
+    color: var(--text);
+}
+
+/* =====================================
+   8. 기부 통계
+===================================== */
+
+.stat-summary {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 15px;
+
+    margin-bottom: 20px;
+}
+
+.stat-summary-card {
+    background: white;
+
+    border-radius: 15px;
+
+    padding: 23px;
+
+    box-shadow: var(--shadow);
+}
+
+.stat-summary-card p {
+    margin: 0;
+
+    color: var(--subtext);
+
+    font-size: 13px;
+}
+
+.stat-summary-card strong {
+    display: block;
+
+    color: var(--primary);
+
+    font-size: 28px;
+
+    margin-top: 12px;
+}
+
+.stat-row {
+    margin-bottom: 25px;
+}
+
+.stat-label {
+    display: flex;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    font-size: 14px;
+
+    margin-bottom: 10px;
+}
+
+.progress {
+    width: 100%;
+    height: 13px;
+
+    background: #e2e8f0;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+
+    background: linear-gradient(90deg, #60a5fa, #2563eb);
+
+    border-radius: 20px;
+
+    transition: width .4s;
+}
+
+/* =====================================
+   9. 기부 랭킹
+===================================== */
+
+.rank-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 18px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.rank-item:last-child {
+    border-bottom: none;
+}
+
+.rank-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.rank-number {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 35px;
+    height: 35px;
+
+    background: #eff6ff;
+
+    color: var(--primary);
+
+    border-radius: 10px;
+
+    font-weight: bold;
+}
+
+.rank-name {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.rank-count {
+    font-size: 15px;
+    font-weight: bold;
+
+    color: var(--primary);
+}
+
+.rank-first {
+    background: #fffbeb;
+}
+
+.rank-first .rank-number {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+/* =====================================
+   10. 도감
+===================================== */
+
+.profile-card {
+    text-align: center;
+
+    padding: 35px 20px;
+}
+
+.profile-avatar {
+    width: 110px;
+    height: 110px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 20px;
+
+    background: #dbeafe;
+
+    border-radius: 50%;
+
+    font-size: 55px;
+}
+
+.profile-name {
+    font-size: 28px;
+    font-weight: bold;
+
+    margin-bottom: 8px;
+}
+
+.profile-tag {
+    display: inline-block;
+
+    padding: 7px 13px;
+
+    background: #eff6ff;
+
+    color: #2563eb;
+
+    border-radius: 20px;
+
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+
+    padding: 16px 0;
+
+    border-bottom: 1px solid var(--border);
+
+    font-size: 14px;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    color: var(--subtext);
+}
+
+/* =====================================
+   11. 회칙
+===================================== */
+
+.rule-item {
+    padding: 19px 0;
+
+    border-bottom: 1px solid var(--border);
+
+    line-height: 1.8;
+
+    font-size: 14px;
+
+    color: #475569;
+}
+
+.rule-item:last-child {
+    border-bottom: none;
+}
+
+.rule-item strong {
+    display: block;
+
+    color: var(--primary);
+
+    margin-bottom: 5px;
+}
+
+/* =====================================
+   12. 공지사항
+===================================== */
+
+.notice-card {
+    background: white;
+
+    padding: 22px;
+
+    border-radius: 14px;
+
+    box-shadow: var(--shadow);
+
+    margin-bottom: 15px;
+}
+
+.notice-label {
+    display: inline-block;
+
+    padding: 5px 9px;
+
+    background: #dbeafe;
+
+    color: #2563eb;
+
+    border-radius: 6px;
+
+    font-size: 11px;
+
+    font-weight: bold;
+
+    margin-bottom: 12px;
+}
+
+.notice-card h3 {
+    margin: 0 0 10px;
+
+    font-size: 17px;
+}
+
+.notice-card p {
+    color: var(--subtext);
+
+    font-size: 13px;
+
+    line-height: 1.8;
+}
+
+/* =====================================
+   13. 명예의 전당
+===================================== */
+
+.hall-winner {
+    text-align: center;
+
+    padding: 35px 20px;
+}
+
+.hall-trophy {
+    font-size: 70px;
+
+    margin-bottom: 15px;
+}
+
+.hall-title {
+    font-size: 23px;
+
+    font-weight: bold;
+
+    color: var(--primary);
+}
+
+.hall-count {
+    color: var(--subtext);
+
+    margin-top: 12px;
+
+    font-size: 14px;
+}
+
+/* =====================================
+   14. 푸터
+===================================== */
+
+footer {
+    margin-top: 35px;
+
+    padding: 35px 20px;
+
+    background: #172554;
+
+    text-align: center;
+
+    color: #94a3b8;
+
+    font-size: 12px;
+
+    line-height: 2;
+}
+
+footer strong {
+    color: white;
+}
+
+
+/* 운영진 연락처 */
+.contact-info h3 {
+    margin: 0 0 16px;
+    color: var(--text);
+}
+.contact-line {
+    padding: 11px 0;
+    color: var(--subtext);
+    border-top: 1px solid var(--border);
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+/* =====================================
+   15. 닉네임 입력 모달
+===================================== */
+
+.nickname-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, .72);
+}
+
+.nickname-overlay.hidden {
+    display: none;
+}
+
+.nickname-dialog {
+    width: 100%;
+    max-width: 420px;
+    padding: 32px 25px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    text-align: center;
+}
+
+.nickname-dialog h2 {
+    margin: 0 0 10px;
+    font-size: 24px;
+    color: var(--text);
+}
+
+.nickname-dialog p {
+    margin: 0 0 22px;
+    color: var(--subtext);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.nickname-input {
+    width: 100%;
+    padding: 14px 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    font-size: 16px;
+}
+
+.nickname-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px #2563eb20;
+}
+
+.nickname-submit {
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--primary);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.nickname-submit:hover {
+    background: #1d4ed8;
+}
+
+.nickname-error {
+    min-height: 20px;
+    margin-top: 9px;
+    color: #dc2626;
+    font-size: 12px;
+}
+
+.current-user {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 20px;
+    padding: 14px 17px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    color: #1e40af;
+    font-size: 14px;
+}
+
+.current-user button {
+    flex-shrink: 0;
+    padding: 7px 10px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    background: white;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.rank-empty {
+    padding: 28px 15px;
+    text-align: center;
+    color: var(--subtext);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* =====================================
+   15. 모바일
+===================================== */
+
+@media (max-width: 650px) {
+
+    header {
+        min-height: 260px;
+
+        padding: 75px 15px 50px;
+    }
+
+    header h1 {
+        font-size: 26px;
+    }
+
+    header p {
+        font-size: 13px;
+    }
+
+    .container {
+        padding: 28px 15px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .total-number {
+        font-size: 40px;
+    }
+
+    .page-heading {
+        font-size: 25px;
+    }
+
+    .stat-summary {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .stat-summary-card {
+        padding: 17px;
+    }
+
+    .stat-summary-card strong {
+        font-size: 23px;
+    }
+
+    .card {
+        padding: 23px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =====================================
+     사이드 메뉴 배경
+===================================== -->
+
+<!-- 최초 접속 닉네임 입력 -->
+<div class="nickname-overlay hidden" id="nicknameOverlay">
+    <div class="nickname-dialog" role="dialog" aria-modal="true" aria-labelledby="nicknameTitle">
+        <h2 id="nicknameTitle">휘사모에 오신 것을 환영합니다!</h2>
+        <p>기부 랭킹에 사용할 닉네임을 입력해주세요.<br>닉네임은 이 브라우저에 저장됩니다.</p>
+        <form id="nicknameForm">
+            <input
+                class="nickname-input"
+                id="nicknameInput"
+                type="text"
+                maxlength="20"
+                autocomplete="nickname"
+                placeholder="닉네임 (최대 20자)"
+                required
+            >
+            <button class="nickname-submit" type="submit">시작하기</button>
+            <div class="nickname-error" id="nicknameError" aria-live="polite"></div>
+        </form>
+    </div>
+</div>
+
+<div
+    class="menu-overlay"
+    id="menuOverlay"
+    onclick="closeMenu()">
+</div>
+
+
+<!-- =====================================
+     사이드 메뉴
+===================================== -->
+
+<nav
+    class="sidebar"
+    id="sidebar"
+    aria-label="사이트 메뉴">
+
+    <div class="sidebar-header">
+
+        <h2>휘사모 메뉴</h2>
+
+        <button
+            class="close-button"
+            onclick="closeMenu()"
+            aria-label="메뉴 닫기">
+
+            ×
+
+        </button>
+
+    </div>
+
+    <div class="menu-category">
+        MAIN MENU
+    </div>
+
+    <div class="menu-list">
+
+        <button
+            class="menu-item"
+            onclick="openMomo()">
+
+            <span class="menu-icon">🏥</span>
+            모모성형외과 바로가기
+
+        </button>
+
+        <button
+            class="menu-item"
+            onclick="showPage('home')">
+
+            <span class="menu-icon">🏠</span>
+            홈
+
+        </button>
+
+        <button
+            class="menu-item"
+            onclick="showPage('stats')">
+
+            <span class="menu-icon">📊</span>
+            기부 통계
+
+        </button>
+
+        <button
+            class="menu-item"
+            onclick="showPage('ranking')">
+
+            <span class="menu-icon">🏆</span>
+            기부 랭킹
+
+        </button>
+
+        <button
+            class="menu-item"
+            onclick="showPage('hall')">
+
+            <span class="menu-icon">🏅</span>
+            명예의 전당
+
+        </button>
+
+    </div>
+
+
+    <div class="menu-category">
+        INFORMATION
+    </div>
+
+    <div class="menu-list">
+
+        <button
+            class="menu-item"
+            onclick="showPage('encyclopedia')">
+
+            <span class="menu-icon">👑</span>
+            휘찬이 도감
+
+        </button>
+
+        <button
+            class="menu-item"
+            onclick="showPage('rules')">
+
+            <span class="menu-icon">📜</span>
+            휘사모 회칙
+
+        </button>
+
+        <button
+            class="menu-item"
+            onclick="showPage('notice')">
+
+            <span class="menu-icon">📢</span>
+            공지사항
+
+        </button>
+
+        <button
+            class="menu-item"
+            onclick="showPage('members')">
+
+            <span class="menu-icon">👥</span>
+            운영진 소개
+
+        </button>
+
+    </div>
+
+</nav>
+
+
+<!-- =====================================
+     헤더
+===================================== -->
+
+<header>
+
+    <button
+        class="menu-button"
+        onclick="openMenu()"
+        aria-label="메뉴 열기">
+
+        ☰
+
+    </button>
+
+    <div class="logo">
+        HUISAMO
+    </div>
+
+    <h1>
+        휘찬이를 사랑하는 모임<br>
+        휘사모
+    </h1>
+
+    <p>
+        휘사모에 방문하신 것을 환영합니다.
+    </p>
+
+</header>
+
+
+<!-- =====================================
+     전체 콘텐츠
+===================================== -->
+
+<main class="container">
+
+
+<!-- =====================================
+     PAGE 1 : HOME
+===================================== -->
+
+<section
+    class="page active"
+    id="home">
+
+    <div class="current-user">
+        <span>👤 접속 중인 회원: <strong id="currentNickname">-</strong></span>
+        <button type="button" onclick="changeNickname()">닉네임 변경</button>
+    </div>
+
+    <div class="total-card">
+
+        <p>휘찬이를 위한 누적 기부량</p>
+
+        <div
+            class="total-number"
+            id="total">
+
+            0
+
+        </div>
+
+        <div class="total-unit">
+            TOTAL DONATIONS
+        </div>
+
+    </div>
+
+
+    <h2 class="section-title">
+        기부하기
+    </h2>
+
+    <p class="section-description">
+        원하는 항목을 선택하여 휘찬이에게 기부해주세요.<br>
+        버튼 한 번당 한 개가 기부됩니다.
+    </p>
+
+
+    <div class="grid">
+
+
+        <!-- 머리카락 -->
+
+        <div class="card">
+
+            <div class="card-icon">
+                💇
+            </div>
+
+            <h3>머리카락</h3>
+
+            <p class="card-description">
+                휘찬이의 머리카락을 풍성하게!
+            </p>
+
+            <div
+                class="card-count"
+                id="hair">
+
+                0개
+
+            </div>
+
+            <button
+                class="donate-button"
+                onclick="donate('hair')">
+
+                머리카락 기부하기
+
+            </button>
+
+        </div>
+
+
+        <!-- 눈썹털 -->
+
+        <div class="card">
+
+            <div class="card-icon">
+                👀
+            </div>
+
+            <h3>눈썹털</h3>
+
+            <p class="card-description">
+                휘찬이의 눈썹을 위해!
+            </p>
+
+            <div
+                class="card-count"
+                id="eyebrow">
+
+                0개
+
+            </div>
+
+            <button
+                class="donate-button"
+                onclick="donate('eyebrow')">
+
+                눈썹털 기부하기
+
+            </button>
+
+        </div>
+
+
+        <!-- 콧수염 -->
+
+        <div class="card">
+
+            <div class="card-icon">
+                🥸
+            </div>
+
+            <h3>콧수염</h3>
+
+            <p class="card-description">
+                휘찬이의 멋진 콧수염을 위해!
+            </p>
+
+            <div
+                class="card-count"
+                id="mustache">
+
+                0개
+
+            </div>
+
+            <button
+                class="donate-button"
+                onclick="donate('mustache')">
+
+                콧수염 기부하기
+
+            </button>
+
+        </div>
+
+
+        <!-- 겨드랑이털 -->
+
+        <div class="card">
+
+            <div class="card-icon">
+                💪
+            </div>
+
+            <h3>겨드랑이털</h3>
+
+            <p class="card-description">
+                휘찬이에게 풍성함을 선물하세요!
+            </p>
+
+            <div
+                class="card-count"
+                id="armpit">
+
+                0개
+
+            </div>
+
+            <button
+                class="donate-button"
+                onclick="donate('armpit')">
+
+                겨드랑이털 기부하기
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- 홈 운영진 -->
+
+    <div class="members">
+
+        <h3>휘사모 운영진</h3>
+
+        <div class="member">
+            <span>총책임자</span>
+            <strong>노지원</strong>
+        </div>
+
+        <div class="member">
+            <span>홍보부장</span>
+            <strong>최광현</strong>
+        </div>
+
+        <div class="member">
+            <span>개발자</span>
+            <strong>홍민기</strong>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     PAGE 2 : 기부 통계
+===================================== -->
+
+<section
+    class="page"
+    id="stats">
+
+    <button
+        class="back-button"
+        onclick="showPage('home')">
+
+        ← 홈으로
+
+    </button>
+
+    <h2 class="page-heading">
+        📊 기부 통계
+    </h2>
+
+    <p class="page-subtitle">
+        휘사모의 전체 기부 현황을 확인하세요.
+    </p>
+
+
+    <div class="stat-summary">
+
+        <div class="stat-summary-card">
+
+            <p>전체 기부량</p>
+
+            <strong id="statTotal">
+                0개
+            </strong>
+
+        </div>
+
+        <div class="stat-summary-card">
+
+            <p>기부 항목 수</p>
+
+            <strong>
+                4개
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <div class="page-box">
+
+        <h3>항목별 기부 현황</h3>
+
+        <p style="font-size:13px;color:#64748b;">
+            각 항목의 기부 비율을 확인할 수 있습니다.
+        </p>
+
+        <div id="statBars">
+
+        </div>
+
+    </div>
+
+
+    <div class="page-box">
+
+        <h3>가장 많이 기부된 항목</h3>
+
+        <div
+            id="statWinner"
+            style="font-size:18px;font-weight:bold;color:#2563eb;margin-top:15px;">
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     PAGE 3 : 기부 랭킹
+===================================== -->
+
+<section
+    class="page"
+    id="ranking">
+
+    <button
+        class="back-button"
+        onclick="showPage('home')">
+
+        ← 홈으로
+
+    </button>
+
+    <h2 class="page-heading">
+        🏆 기부 랭킹
+    </h2>
+
+    <p class="page-subtitle">
+        회원별 누적 기부 횟수를 기준으로 순위를 보여줍니다.
+    </p>
+
+    <div class="page-box">
+        <h3>회원 기부 랭킹</h3>
+        <div id="rankingList"></div>
+    </div>
+
+    <p style="font-size:12px;color:#94a3b8;line-height:1.7;">
+        ※ 같은 브라우저에 저장된 기부 기록을 기준으로 표시됩니다.
+    </p>
+
+</section>
+
+
+<!-- =====================================
+     PAGE 4 : 휘찬이 도감
+===================================== -->
+
+<section
+    class="page"
+    id="encyclopedia">
+
+    <button
+        class="back-button"
+        onclick="showPage('home')">
+
+        ← 홈으로
+
+    </button>
+
+    <h2 class="page-heading">
+        👑 휘찬이 도감
+    </h2>
+
+    <p class="page-subtitle">
+        휘사모의 주인공을 소개합니다.
+    </p>
+
+
+    <div class="page-box profile-card">
+
+        <div class="profile-avatar">
+            👑
+        </div>
+
+        <div class="profile-name">
+            휘찬이
+        </div>
+
+        <div class="profile-tag">
+            휘사모의 주인공
+        </div>
+
+    </div>
+
+
+    <div class="page-box">
+
+        <h3>기본 정보</h3>
+
+        <div class="info-row">
+            <span class="info-label">이름</span>
+            <strong>휘찬</strong>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">소속</span>
+            <strong>휘사모</strong>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">직위</span>
+            <strong>명예 회원</strong>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">상태</span>
+            <strong>기부 진행 중</strong>
+        </div>
+
+    </div>
+
+
+    <div class="page-box">
+
+        <h3>휘사모의 목표</h3>
+
+        <p style="color:#64748b;line-height:1.9;font-size:14px;">
+            휘찬이를 위한 다양한 기부 활동을 진행하고
+            휘사모의 발전을 위해 노력합니다.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     PAGE 5 : 휘사모 회칙
+===================================== -->
+
+<section
+    class="page"
+    id="rules">
+
+    <button
+        class="back-button"
+        onclick="showPage('home')">
+
+        ← 홈으로
+
+    </button>
+
+    <h2 class="page-heading">
+        📜 휘사모 회칙
+    </h2>
+
+    <p class="page-subtitle">
+        휘사모의 기본 규칙입니다.
+    </p>
+
+
+    <div class="page-box">
+
+        <div class="rule-item">
+
+            <strong>제1조. 모임의 목적</strong>
+
+            휘사모는 휘찬이를 사랑하는 사람들의 모임이다.
+
+        </div>
+
+
+        <div class="rule-item">
+
+            <strong>제2조. 회원 간의 존중</strong>
+
+            모든 회원은 서로를 존중하고 배려해야 한다.
+
+        </div>
+
+
+        <div class="rule-item">
+
+            <strong>제3조. 기부 참여</strong>
+
+            기부는 자유롭게 참여할 수 있다.
+
+        </div>
+
+
+        <div class="rule-item">
+
+            <strong>제4조. 기부 기록</strong>
+
+            허위 기부 기록을 만들지 않는다.
+
+        </div>
+
+
+        <div class="rule-item">
+
+            <strong>제5조. 운영진</strong>
+
+            운영진의 공지와 안내를 확인한다.
+
+        </div>
+
+
+        <div class="rule-item">
+
+            <strong>제6조. 사이트 이용</strong>
+
+            홈페이지를 올바른 목적으로 이용한다.
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     PAGE 6 : 공지사항
+===================================== -->
+
+<section
+    class="page"
+    id="notice">
+
+    <button
+        class="back-button"
+        onclick="showPage('home')">
+
+        ← 홈으로
+
+    </button>
+
+    <h2 class="page-heading">
+        📢 공지사항
+    </h2>
+
+    <p class="page-subtitle">
+        휘사모의 최신 소식을 확인하세요.
+    </p>
+
+
+    <div class="notice-card">
+
+        <span class="notice-label">
+            NOTICE
+        </span>
+
+        <h3>
+            휘사모 공식 홈페이지 개설!
+        </h3>
+
+        <p>
+            휘사모 공식 홈페이지가 개설되었습니다.
+            방문해 주셔서 감사합니다.
+        </p>
+
+    </div>
+
+
+    <div class="notice-card">
+
+        <span class="notice-label">
+            안내
+        </span>
+
+        <h3>
+            기부 시스템 안내
+        </h3>
+
+        <p>
+            현재 머리카락, 눈썹털, 콧수염,
+            겨드랑이털 총 4가지 항목의 기부가 가능합니다.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     PAGE 7 : 운영진 소개
+===================================== -->
+
+<section
+    class="page"
+    id="members">
+
+    <button
+        class="back-button"
+        onclick="showPage('home')">
+
+        ← 홈으로
+
+    </button>
+
+    <h2 class="page-heading">
+        👥 운영진 소개
+    </h2>
+
+    <p class="page-subtitle">
+        휘사모를 이끌어가는 운영진입니다.
+    </p>
+
+
+    <div class="page-box">
+
+        <div class="info-row">
+
+            <span class="info-label">
+                총책임자
+            </span>
+
+            <strong>
+                노지원
+            </strong>
+
+        </div>
+
+
+        <div class="info-row">
+
+            <span class="info-label">
+                홍보부장
+            </span>
+
+            <strong>
+                최광현
+            </strong>
+
+        </div>
+
+
+        <div class="info-row">
+
+            <span class="info-label">
+                개발자
+            </span>
+
+            <strong>
+                홍민기
+            </strong>
+
+        </div>
+
+    </div>
+
+    <div class="page-box contact-info">
+        <h3>휘사모 연락처</h3>
+        <div class="contact-line">E-mail : 휘사모@gmail.com</div>
+        <div class="contact-line">telephone : 010-휘찬사랑-나라사랑</div>
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     PAGE 8 : 명예의 전당
+===================================== -->
+
+<section
+    class="page"
+    id="hall">
+
+    <button
+        class="back-button"
+        onclick="showPage('home')">
+
+        ← 홈으로
+
+    </button>
+
+    <h2 class="page-heading">
+        🏅 명예의 전당
+    </h2>
+
+    <p class="page-subtitle">
+        가장 많은 기부가 이루어진 항목을 소개합니다.
+    </p>
+
+
+    <div class="page-box hall-winner">
+
+        <div class="hall-trophy">
+            🏆
+        </div>
+
+        <div
+            class="hall-title"
+            id="hallName">
+
+            아직 기록이 없습니다.
+
+        </div>
+
+        <div
+            class="hall-count"
+            id="hallCount">
+
+            0개 기부
+
+        </div>
+
+    </div>
+
+
+    <div class="page-box">
+
+        <h3>명예의 전당 순위</h3>
+
+        <div id="hallRanking">
+
+        </div>
+
+    </div>
+
+</section>
+
+
+</main>
+
+
+<!-- =====================================
+     FOOTER
+===================================== -->
+
+<footer>
+
+    <strong>HUISAMO</strong>
+
+    <br>
+
+    휘찬이를 사랑하는 모임 휘사모
+
+    <br><br>
+
+    총책임자 : 노지원 · 홍보부장 : 최광현 · 개발자 : 홍민기
+
+    <br><br>
+
+    © 2026 HUISAMO. All rights reserved.
+
+</footer>
+
+
+<!-- =====================================
+     JAVASCRIPT
+===================================== -->
+
+<script>
+
+/* =====================================
+   1. 기부 항목 및 저장 키
+===================================== */
+
+const DONATION_TYPES = {
+    hair: { name: "머리카락", emoji: "💇" },
+    eyebrow: { name: "눈썹털", emoji: "👀" },
+    mustache: { name: "콧수염", emoji: "🥸" },
+    armpit: { name: "겨드랑이털", emoji: "💪" }
+};
+
+const STORAGE_KEY = "huisamo_donations";
+const USER_DONATIONS_KEY = "huisamo_user_donations";
+const NICKNAME_KEY = "huisamo_nickname";
+
+let donations = loadDonations();
+let userDonations = loadUserDonations();
+let currentNickname = loadNickname();
+
+/* =====================================
+   2. 데이터 불러오기 / 저장
+===================================== */
+
+function emptyDonationData() {
+    return { hair: 0, eyebrow: 0, mustache: 0, armpit: 0 };
+}
+
+function sanitizeDonationData(value) {
+    const result = emptyDonationData();
+
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+        return result;
+    }
+
+    Object.keys(result).forEach(type => {
+        if (Number.isSafeInteger(value[type]) && value[type] >= 0) {
+            result[type] = value[type];
+        }
+    });
+
+    return result;
+}
+
+function loadDonations() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return sanitizeDonationData(saved);
+    } catch (error) {
+        console.error("전체 기부 데이터를 불러오지 못했습니다.", error);
+        return emptyDonationData();
+    }
+}
+
+function loadUserDonations() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(USER_DONATIONS_KEY));
+        if (!Array.isArray(saved)) return [];
+
+        return saved
+            .filter(user =>
+                user &&
+                typeof user.nickname === "string" &&
+                user.nickname.trim() &&
+                user.donations &&
+                typeof user.donations === "object"
+            )
+            .map(user => ({
+                nickname: user.nickname.trim(),
+                donations: sanitizeDonationData(user.donations)
+            }));
+    } catch (error) {
+        console.error("회원별 기부 데이터를 불러오지 못했습니다.", error);
+        return [];
+    }
+}
+
+function loadNickname() {
+    try {
+        const saved = localStorage.getItem(NICKNAME_KEY);
+        return typeof saved === "string" ? saved.trim() : "";
+    } catch (error) {
+        console.error("닉네임을 불러오지 못했습니다.", error);
+        return "";
+    }
+}
+
+function saveAllData() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(donations));
+        localStorage.setItem(USER_DONATIONS_KEY, JSON.stringify(userDonations));
+        return true;
+    } catch (error) {
+        console.error("기부 데이터를 저장하지 못했습니다.", error);
+        alert("기부 내역 저장에 실패했습니다. 브라우저 저장 공간을 확인해주세요.");
+        return false;
+    }
+}
+
+/* =====================================
+   3. 닉네임
+===================================== */
+
+function showNicknameDialog() {
+    const overlay = document.getElementById("nicknameOverlay");
+    const input = document.getElementById("nicknameInput");
+
+    overlay.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    document.getElementById("nicknameError").textContent = "";
+    input.value = currentNickname || "";
+    setTimeout(() => input.focus(), 0);
+}
+
+function hideNicknameDialog() {
+    document.getElementById("nicknameOverlay").classList.add("hidden");
+    document.body.style.overflow = "";
+}
+
+function saveNickname(name) {
+    try {
+        localStorage.setItem(NICKNAME_KEY, name);
+        currentNickname = name;
+        updateCurrentNickname();
+        hideNicknameDialog();
+        updateAll();
+        return true;
+    } catch (error) {
+        console.error("닉네임을 저장하지 못했습니다.", error);
+        document.getElementById("nicknameError").textContent =
+            "닉네임 저장에 실패했습니다. 브라우저 설정을 확인해주세요.";
+        return false;
+    }
+}
+
+function updateCurrentNickname() {
+    const element = document.getElementById("currentNickname");
+    if (element) element.textContent = currentNickname || "미설정";
+}
+
+function changeNickname() {
+    showNicknameDialog();
+}
+
+document.getElementById("nicknameForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const input = document.getElementById("nicknameInput");
+    const error = document.getElementById("nicknameError");
+    const name = input.value.trim();
+
+    if (!name) {
+        error.textContent = "닉네임을 입력해주세요.";
+        input.focus();
+        return;
+    }
+
+    if (name.length > 20) {
+        error.textContent = "닉네임은 20자 이내로 입력해주세요.";
+        input.focus();
+        return;
+    }
+
+    saveNickname(name);
+});
+
+/* =====================================
+   4. 기부량 계산 및 기부 처리
+===================================== */
+
+function getTotal() {
+    return Object.values(donations).reduce((sum, value) => sum + value, 0);
+}
+
+function getUserTotal(user) {
+    return Object.values(user.donations).reduce((sum, value) => sum + value, 0);
+}
+
+function donate(type) {
+    if (!Object.hasOwn(DONATION_TYPES, type)) return;
+
+    if (!currentNickname) {
+        showNicknameDialog();
+        return;
+    }
+
+    if (donations[type] >= Number.MAX_SAFE_INTEGER) {
+        alert("기부 개수가 너무 많습니다.");
+        return;
+    }
+
+    let user = userDonations.find(
+        item => item.nickname === currentNickname
+    );
+
+    if (!user) {
+        user = {
+            nickname: currentNickname,
+            donations: emptyDonationData()
+        };
+        userDonations.push(user);
+    }
+
+    if (user.donations[type] >= Number.MAX_SAFE_INTEGER) {
+        alert("회원님의 기부 기록이 너무 많습니다.");
+        return;
+    }
+
+    donations[type]++;
+    user.donations[type]++;
+
+    if (!saveAllData()) {
+        donations[type]--;
+        user.donations[type]--;
+        return;
+    }
+
+    updateAll();
+}
+
+/* =====================================
+   5. 전체 화면 갱신
+===================================== */
+
+function updateAll() {
+    updateCurrentNickname();
+    updateHome();
+    updateStatistics();
+    updateRanking();
+    updateHall();
+}
+
+function updateHome() {
+    document.getElementById("total").textContent =
+        getTotal().toLocaleString();
+
+    Object.keys(DONATION_TYPES).forEach(type => {
+        document.getElementById(type).textContent =
+            donations[type].toLocaleString() + "개";
+    });
+}
+
+/* =====================================
+   6. 기부 통계
+===================================== */
+
+function getSortedTypes() {
+    return Object.keys(DONATION_TYPES).sort((a, b) => {
+        if (donations[b] !== donations[a]) {
+            return donations[b] - donations[a];
+        }
+        return Object.keys(DONATION_TYPES).indexOf(a) -
+               Object.keys(DONATION_TYPES).indexOf(b);
+    });
+}
+
+function updateStatistics() {
+    const total = getTotal();
+
+    document.getElementById("statTotal").textContent =
+        total.toLocaleString() + "개";
+
+    const container = document.getElementById("statBars");
+    container.innerHTML = "";
+
+    Object.keys(DONATION_TYPES).forEach(type => {
+        const info = DONATION_TYPES[type];
+        const value = donations[type];
+        const percentage = total === 0 ? 0 : (value / total) * 100;
+
+        const row = document.createElement("div");
+        row.className = "stat-row";
+
+        const label = document.createElement("div");
+        label.className = "stat-label";
+
+        const name = document.createElement("span");
+        name.textContent = info.emoji + " " + info.name;
+
+        const amount = document.createElement("strong");
+        amount.textContent =
+            value.toLocaleString() + "개 (" + percentage.toFixed(1) + "%)";
+
+        label.appendChild(name);
+        label.appendChild(amount);
+
+        const progress = document.createElement("div");
+        progress.className = "progress";
+
+        const fill = document.createElement("div");
+        fill.className = "progress-fill";
+        fill.style.width = percentage + "%";
+
+        progress.appendChild(fill);
+        row.appendChild(label);
+        row.appendChild(progress);
+        container.appendChild(row);
+    });
+
+    const winner = getSortedTypes()[0];
+    document.getElementById("statWinner").textContent =
+        donations[winner] === 0
+            ? "아직 기부 기록이 없습니다."
+            : DONATION_TYPES[winner].emoji + " " + DONATION_TYPES[winner].name;
+}
+
+/* =====================================
+   7. 회원별 기부 랭킹
+===================================== */
+
+function getSortedUsers() {
+    return userDonations
+        .map(user => ({
+            nickname: user.nickname,
+            total: getUserTotal(user)
+        }))
+        .filter(user => user.total > 0)
+        .sort((a, b) => b.total - a.total ||
+            a.nickname.localeCompare(b.nickname, "ko"));
+}
+
+function updateRanking() {
+    const container = document.getElementById("rankingList");
+    container.innerHTML = "";
+
+    const sorted = getSortedUsers();
+
+    if (sorted.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "rank-empty";
+        empty.textContent = "아직 회원 기부 기록이 없습니다. 첫 번째 기부자가 되어보세요!";
+        container.appendChild(empty);
+        return;
+    }
+
+    sorted.forEach((user, index) => {
+        const item = document.createElement("div");
+        item.className = "rank-item";
+
+        if (index === 0) item.classList.add("rank-first");
+
+        const left = document.createElement("div");
+        left.className = "rank-left";
+
+        const number = document.createElement("div");
+        number.className = "rank-number";
+        number.textContent = index + 1;
+
+        const name = document.createElement("div");
+        name.className = "rank-name";
+        name.textContent = user.nickname +
+            (user.nickname === currentNickname ? " (나)" : "");
+
+        const count = document.createElement("div");
+        count.className = "rank-count";
+        count.textContent = user.total.toLocaleString() + "회";
+
+        left.appendChild(number);
+        left.appendChild(name);
+        item.appendChild(left);
+        item.appendChild(count);
+        container.appendChild(item);
+    });
+}
+
+/* =====================================
+   8. 명예의 전당 (기존 항목별 순위 유지)
+===================================== */
+
+function updateHall() {
+    const sorted = getSortedTypes();
+    const winner = sorted[0];
+    const value = donations[winner];
+
+    const nameElement = document.getElementById("hallName");
+    const countElement = document.getElementById("hallCount");
+
+    if (value === 0) {
+        nameElement.textContent = "아직 기록이 없습니다.";
+        countElement.textContent = "첫 번째 기부자가 되어보세요!";
+    } else {
+        nameElement.textContent =
+            DONATION_TYPES[winner].emoji + " " + DONATION_TYPES[winner].name;
+        countElement.textContent = value.toLocaleString() + "개 기부";
+    }
+
+    const container = document.getElementById("hallRanking");
+    container.innerHTML = "";
+
+    sorted.forEach((type, index) => {
+        const item = document.createElement("div");
+        item.className = "rank-item";
+
+        const left = document.createElement("div");
+        left.className = "rank-left";
+
+        const number = document.createElement("div");
+        number.className = "rank-number";
+        number.textContent = "#" + (index + 1);
+
+        const name = document.createElement("div");
+        name.className = "rank-name";
+        name.textContent =
+            DONATION_TYPES[type].emoji + " " + DONATION_TYPES[type].name;
+
+        const count = document.createElement("div");
+        count.className = "rank-count";
+        count.textContent = donations[type].toLocaleString() + "개";
+
+        left.appendChild(number);
+        left.appendChild(name);
+        item.appendChild(left);
+        item.appendChild(count);
+        container.appendChild(item);
+    });
+}
+
+/* =====================================
+   9. 사이드 메뉴
+===================================== */
+
+function openMenu() {
+    document.getElementById("sidebar").classList.add("active");
+    document.getElementById("menuOverlay").classList.add("active");
+    document.body.style.overflow = "hidden";
+}
+
+function closeMenu() {
+    document.getElementById("sidebar").classList.remove("active");
+    document.getElementById("menuOverlay").classList.remove("active");
+    if (document.getElementById("nicknameOverlay").classList.contains("hidden")) {
+        document.body.style.overflow = "";
+    }
+}
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape" &&
+        document.getElementById("nicknameOverlay").classList.contains("hidden")) {
+        closeMenu();
+    }
+});
+
+/* =====================================
+   10. 페이지 이동
+===================================== */
+
+function showPage(pageId) {
+    const target = document.getElementById(pageId);
+    if (!target) return;
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    target.classList.add("active");
+    closeMenu();
+    updateAll();
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* =====================================
+   11. 모모성형외과 바로가기
+===================================== */
+
+function openMomo() {
+    closeMenu();
+    window.open(
+        "https://www.google.com/search?q=모모성형외과",
+        "_blank",
+        "noopener,noreferrer"
+    );
+}
+
+/* =====================================
+   12. 다른 탭에서 저장 데이터 변경 감지
+===================================== */
+
+window.addEventListener("storage", function(event) {
+    if (event.key === STORAGE_KEY) {
+        donations = loadDonations();
+    }
+
+    if (event.key === USER_DONATIONS_KEY) {
+        userDonations = loadUserDonations();
+    }
+
+    if (event.key === NICKNAME_KEY) {
+        currentNickname = loadNickname();
+        if (!currentNickname) showNicknameDialog();
+    }
+
+    updateAll();
+});
+
+/* =====================================
+   13. 최초 실행
+===================================== */
+
+updateAll();
+
+if (!currentNickname) {
+    showNicknameDialog();
+}
+
+</script>
+
+</body>
+</html>
